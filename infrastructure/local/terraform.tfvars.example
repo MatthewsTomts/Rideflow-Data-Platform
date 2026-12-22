@@ -1,0 +1,10 @@
+project_name      = <project_name>
+environment       = <db_environment>
+# PostgreSQL envs
+postgres_db       = <db_name>
+postgres_user     = <db_user>
+postgres_password = <db_password>
+postgres_port     = <db_port>
+# AIStor envs
+aistor_root_user     = <storage_user>
+aistor_root_password = <storage_password>
