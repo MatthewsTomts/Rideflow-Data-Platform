@@ -3,6 +3,8 @@ from random import choice, uniform
 
 from faker import Faker
 
+from generator import conf
+
 
 def generate_ride(fake: Faker, drivers_ids: list[int]) -> dict[str, str]:
     """Gera dados sintéticos de corridas"""
@@ -10,16 +12,7 @@ def generate_ride(fake: Faker, drivers_ids: list[int]) -> dict[str, str]:
     base_fare = 5.0
     distance_fare = 2.5
 
-    statuses = [
-        "requested",
-        "accepted",
-        "in_progress",
-        "completed",
-        "canceled",
-        "unserved",
-    ]
-
-    status = choice(statuses)
+    status = choice(conf.RIDE_STATUSES)
 
     if status in ["accepted", "in_progress", "completed"]:
         driver_id = choice(drivers_ids)
@@ -32,12 +25,9 @@ def generate_ride(fake: Faker, drivers_ids: list[int]) -> dict[str, str]:
     lat2 = uniform(-23.70, -23.40)
     long2 = uniform(-46.80, -46.35)
 
-    if status == "completed":
-        distance = calculate_distance(lat1, long1, lat2, long2)        
-        fare = base_fare + distance * distance_fare
-        fare = round(fare, 2)
-    else:
-        fare = None
+    distance = calculate_distance(lat1, long1, lat2, long2)        
+    fare = base_fare + distance * distance_fare
+    fare = round(fare, 2)
 
     completed_at = (
         fake.date_time_between(start_date="-30d", end_date="now")

@@ -1,7 +1,8 @@
 from faker import Faker
 
-from generator.database import get_drivers_ids, insert_drivers, insert_rides
+from generator.database import get_drivers_ids, get_rides_data, insert_drivers, insert_rides, insert_payments
 from generator.drivers import generate_driver
+from generator.payments import generate_payments
 from generator.rides import generate_ride
 
 
@@ -23,6 +24,16 @@ def main() -> None:
     rides = [generate_ride(fake, drivers_ids) for _ in range(10)]
 
     insert_rides(rides)
+    
+    # Inserção dos pagamentos
+    rides = get_rides_data() 
+
+    if not rides:
+        return ValueError("Nenhuma corrida encontrada na base de dados")
+
+    payments = [generate_payments(rides) for _ in range(10)]
+
+    insert_payments(payments)
 
 
 if __name__ == "__main__":

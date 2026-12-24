@@ -40,7 +40,7 @@ def insert_drivers(drivers: list[dict[str, str]]) -> None:
 def get_drivers_ids() -> list[int]:
     """Recupera os ids dos motoristas"""
 
-    query = "SELECT driver_id from drivers;"
+    query = "SELECT driver_id FROM drivers;"
 
     with psycopg.connect(**connection_params) as conn:
         with conn.cursor() as cursor:
@@ -79,3 +79,43 @@ def insert_rides(rides: list[dict[str, str]]) -> None:
             cursor.executemany(query, rows)
 
     print(f"{len(rows)} corridas foram inseridos com sucesso.")
+
+
+def get_rides_data() -> dict[int, tuple[float, str]]:
+    """Recupera o id e o valor das corridas"""
+
+    query = "SELECT ride_id, fare, status FROM rides"
+
+    with psycopg.connect(**connection_params) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(query)
+            rows = cursor.fetchall()
+
+    dic = {}
+    for row in rows:
+        dic[row[0]] = (row[1], row[2])
+
+    return dic
+
+
+def insert_payments(payments: dict[str, str]) -> None:
+    """Insere múltiplos pagamentos no PostgreSQL"""
+
+    query = """INSERT INTO payments (ride_id, amount, payment_method, status)
+    VALUES (%s, %s, %s, %s)"""
+
+    rows = [
+        (
+            payment["ride_id"],
+            payment["amount"],
+            payment["payment_method"],
+            payment["status"],
+        )
+        for payment in payments
+    ]
+
+    with psycopg.connect(**connection_params) as conn:
+        with conn.cursor() as cursor:
+            cursor.executemany(query, rows)
+
+    print(f"{len(rows)} pagamentos foram inseridos com sucesso.")
