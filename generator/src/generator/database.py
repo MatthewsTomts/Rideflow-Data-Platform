@@ -11,6 +11,13 @@ connection_params = {
 }
 
 
+def divide_inserts(data: list, batch_size: int = 1000):
+    yield from (
+        data[i:i + batch_size] 
+        for i in range(0, len(data), batch_size)
+    )
+
+
 def insert_drivers(drivers: list[dict[str, str]]) -> None:
     """Insere multiplos motoristas no PostgreSQL."""
 
@@ -32,9 +39,11 @@ def insert_drivers(drivers: list[dict[str, str]]) -> None:
 
     with psycopg.connect(**connection_params) as conn:
         with conn.cursor() as cursor:
-            cursor.executemany(query, rows)
-
-    print(f"{len(rows)} motoristas foram inseridos com sucesso.")
+            for rows_batched in divide_inserts(rows):
+                with conn.transaction():
+                    cursor.executemany(query, rows_batched)
+                    print(f"{len(rows_batched)} motoristas foram" +
+                          "inseridos com sucesso.")
 
 
 def get_drivers_ids() -> list[int]:
@@ -76,9 +85,10 @@ def insert_rides(rides: list[dict[str, str]]) -> None:
 
     with psycopg.connect(**connection_params) as conn:
         with conn.cursor() as cursor:
-            cursor.executemany(query, rows)
-
-    print(f"{len(rows)} corridas foram inseridos com sucesso.")
+            for rows_batched in divide_inserts(rows):
+                with conn.transaction():
+                    cursor.executemany(query, rows_batched)
+                    print(f"{len(rows_batched)} corridas foram inseridos com sucesso.")
 
 
 def get_rides_data() -> dict[int, tuple[float, str]]:
@@ -116,6 +126,8 @@ def insert_payments(payments: dict[str, str]) -> None:
 
     with psycopg.connect(**connection_params) as conn:
         with conn.cursor() as cursor:
-            cursor.executemany(query, rows)
-
-    print(f"{len(rows)} pagamentos foram inseridos com sucesso.")
+            for rows_batched in divide_inserts(rows):
+                with conn.transaction():
+                    cursor.executemany(query, rows_batched)
+                    print(f"{len(rows_batched)} pagamentos foram" +
+                          "inseridos com sucesso.")

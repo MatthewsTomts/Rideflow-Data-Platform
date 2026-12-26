@@ -11,7 +11,7 @@ def main() -> None:
     fake = Faker("pt_BR")
 
     # Inserção dos motoristas
-    drivers = [generate_driver(fake) for _ in range(5)]
+    drivers = [generate_driver(fake) for _ in range(10000)]
 
     insert_drivers(drivers)
 
@@ -21,7 +21,7 @@ def main() -> None:
     if not drivers_ids:
         raise ValueError("Nenhum motorista encontrada na base de dados")
 
-    rides = [generate_ride(fake, drivers_ids) for _ in range(10)]
+    rides = [generate_ride(fake, drivers_ids) for _ in range(50000)]
 
     insert_rides(rides)
     
