@@ -19,7 +19,7 @@ def main() -> None:
     drivers_ids = get_drivers_ids()
 
     if not drivers_ids:
-        return ValueError("Nenhum motorista encontrada na base de dados")
+        raise ValueError("Nenhum motorista encontrada na base de dados")
 
     rides = [generate_ride(fake, drivers_ids) for _ in range(10)]
 
@@ -29,9 +29,11 @@ def main() -> None:
     rides = get_rides_data() 
 
     if not rides:
-        return ValueError("Nenhuma corrida encontrada na base de dados")
+        raise ValueError("Nenhuma corrida encontrada na base de dados")
 
-    payments = [generate_payments(rides) for _ in range(10)]
+    payments = []
+    for ride_id, ride_data in rides.items():
+        payments.append(generate_payments(ride_id, ride_data))
 
     insert_payments(payments)
 
