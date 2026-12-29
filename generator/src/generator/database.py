@@ -24,6 +24,7 @@ def insert_drivers(drivers: list[dict[str, str]]) -> None:
     query = """
         INSERT INTO drivers (name, email, status, region, category)
         VALUES (%s, %s, %s, %s, %s)
+        ON CONFLICT (email) DO NOTHING;
     """
 
     rows = [
@@ -43,7 +44,7 @@ def insert_drivers(drivers: list[dict[str, str]]) -> None:
                 with conn.transaction():
                     cursor.executemany(query, rows_batched)
                     print(f"{len(rows_batched)} motoristas foram" +
-                          "inseridos com sucesso.")
+                          " inseridos com sucesso.")
 
 
 def get_drivers_ids() -> list[int]:
@@ -91,14 +92,18 @@ def insert_rides(rides: list[dict[str, str]]) -> None:
                     print(f"{len(rows_batched)} corridas foram inseridos com sucesso.")
 
 
-def get_rides_data() -> dict[int, tuple[float, str]]:
+def get_rides_data(rides_amount) -> dict[int, tuple[float, str]]:
     """Recupera o id e o valor das corridas"""
 
-    query = "SELECT ride_id, fare, status FROM rides"
+    query = """
+        SELECT ride_id, fare, status FROM rides
+        ORDER BY ride_id DESC
+        LIMIT %s
+    """
 
     with psycopg.connect(**connection_params) as conn:
         with conn.cursor() as cursor:
-            cursor.execute(query)
+            cursor.execute(query, [rides_amount])
             rows = cursor.fetchall()
 
     dic = {}
@@ -111,8 +116,11 @@ def get_rides_data() -> dict[int, tuple[float, str]]:
 def insert_payments(payments: dict[str, str]) -> None:
     """Insere múltiplos pagamentos no PostgreSQL"""
 
-    query = """INSERT INTO payments (ride_id, amount, payment_method, status)
-    VALUES (%s, %s, %s, %s)"""
+    query = """
+        INSERT INTO payments (ride_id, amount, payment_method, status)
+        VALUES (%s, %s, %s, %s)
+        ON CONFLICT (ride_id) DO NOTHING;
+    """
 
     rows = [
         (
@@ -130,4 +138,4 @@ def insert_payments(payments: dict[str, str]) -> None:
                 with conn.transaction():
                     cursor.executemany(query, rows_batched)
                     print(f"{len(rows_batched)} pagamentos foram" +
-                          "inseridos com sucesso.")
+                          " inseridos com sucesso.")

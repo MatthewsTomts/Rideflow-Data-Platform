@@ -6,12 +6,16 @@ from generator.payments import generate_payments
 from generator.rides import generate_ride
 
 
+drivers_amount = 10000
+rides_amount = 5000
+
+
 def main() -> None:
     # Inicialização do Faker
     fake = Faker("pt_BR")
 
     # Inserção dos motoristas
-    drivers = [generate_driver(fake) for _ in range(10000)]
+    drivers = [generate_driver(fake) for _ in range(drivers_amount)]
 
     insert_drivers(drivers)
 
@@ -21,12 +25,11 @@ def main() -> None:
     if not drivers_ids:
         raise ValueError("Nenhum motorista encontrada na base de dados")
 
-    rides = [generate_ride(fake, drivers_ids) for _ in range(50000)]
+    rides = [generate_ride(fake, drivers_ids) for _ in range(rides_amount)]
 
     insert_rides(rides)
     
-    # Inserção dos pagamentos
-    rides = get_rides_data() 
+    rides = get_rides_data(rides_amount) 
 
     if not rides:
         raise ValueError("Nenhuma corrida encontrada na base de dados")
