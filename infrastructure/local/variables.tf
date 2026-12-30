@@ -12,6 +12,7 @@ variable "environment" {
   default     = "local"
 }
 
+# PostgreSQL variables
 variable "postgres_image" {
   description = "PostgreSQL Docker Image"
   type        = string
@@ -42,3 +43,33 @@ variable "postgres_port" {
   default     = 5432
 }
 
+# AIStor variabels
+variable "aistor_image" {
+  description = "AIStor Docker Image"
+  type        = string
+  default     = "quay.io/minio/aistor/minio:latest"
+}
+
+variable "aistor_root_user" {
+  description = "AIStor root user"
+  type        = string
+  sensitive   = true
+}
+
+variable "aistor_root_password" {
+  description = "AIStor root password"
+  type        = string
+  sensitive   = true
+}
+
+variable "aistor_api_port" {
+  description = "AIStor API Port"
+  type        = number
+  default     = 9000
+}
+
+variable "aistor_console_port" {
+  description = "AIStor Console Port"
+  type        = number
+  default     = 9001
+}

@@ -11,3 +11,11 @@ output "postgres_connection" {
 output "postgres_network" {
   value = docker_network.rideflow.name
 }
+
+output "aistor_api_url" {
+  value = "http://localhost:${var.aistor_api_port}"
+}
+
+output "aistor_console_url" {
+  value = "http://localhost:${var.aistor_console_port}"
+}
