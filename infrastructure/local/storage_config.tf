@@ -26,8 +26,8 @@ resource "docker_container" "aistor" {
   restart = "unless-stopped"
 
   env = [
-    "AISTOR_ROOT_USER=${var.aistor_root_user}",
-    "AISTOR_ROOT_PASSWORD=${var.aistor_root_password}"
+    "MINIO_ROOT_USER=${var.aistor_root_user}",
+    "MINIO_ROOT_PASSWORD=${var.aistor_root_password}"
   ]
 
   command = [
@@ -56,6 +56,13 @@ resource "docker_container" "aistor" {
   volumes {
     volume_name    = docker_volume.aistor_data.name
     container_path = "/data"
+  }
+
+  # Definição de acesso a pasta do sistema para licença
+  volumes {
+    host_path      = abspath("${path.module}/minio.license")
+    container_path = "/minio.license"
+    read_only      = true
   }
 
   networks_advanced {

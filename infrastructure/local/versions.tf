@@ -8,5 +8,10 @@ terraform {
       source  = "kreuzwerker/docker"
       version = ">= 4.7.0"
     }
+
+    minio = {
+      source  = "aminueza/minio"
+      version = "3.48.1"
+    }
   }
 }
